@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2026 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2026.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -40,6 +45,7 @@ import com.kingsrook.qqq.backend.core.model.metadata.QAuthenticationType;
 import com.kingsrook.qqq.backend.core.model.metadata.QBackendMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.QInstance;
 import com.kingsrook.qqq.backend.core.model.metadata.authentication.QAuthenticationMetaData;
+import com.kingsrook.qqq.backend.core.model.metadata.help.bundles.HelpBundles;
 import com.kingsrook.qqq.backend.core.model.metadata.layout.QAppMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.qbits.QBitConfigValidationException;
 import com.kingsrook.qqq.backend.core.model.metadata.tables.Capability;
@@ -133,6 +139,8 @@ class ClusterQBitProducerTest extends BaseClusterTest
    void helpIsComplete()
    {
       Set<String> owned = Set.of("cluster", ClusterTables.NODE, ClusterTables.LEASE, ClusterTables.SETTING, ClusterNodeActions.DRAIN_NODE, ClusterNodeActions.CANCEL_DRAIN);
+      assertThat(HelpBundles.of(qInstance).getBundles()).filteredOn(bundle -> "qbit-cluster".equals(bundle.getId()))
+         .singleElement().satisfies(bundle -> assertThat(bundle.getVersion()).isEqualTo(ClusterQBitProducer.version()));
       HelpBundleAssertions.forInstance(qInstance).bundles(ClusterQBitProducer.HELP_BUNDLE).owning(target -> owned.contains(target.name())).assertComplete();
    }
 

@@ -3,6 +3,10 @@
 All notable changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0-RC.3] - Local candidate
+
+Generate the help bundle version from the project version and test it against the registered Cluster metadata. Use the QQQ 4.3 cluster APIs from the shared parent.
+
 ## [Unreleased]
 
 ### Changed

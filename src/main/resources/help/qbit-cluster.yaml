@@ -1,5 +1,5 @@
 bundle: qbit-cluster
-version: 0.1.0
+version: ${project.version}
 layer: QBIT
 entries:
 - key: app:cluster;slot:help

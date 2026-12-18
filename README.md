@@ -1,5 +1,7 @@
 # QBit Cluster
 
+> Local QQQ 4.3 candidate `0.3.0-RC.3` uses Java 21, QBit parent `3.0.0-RC.1` and QQQ `4.3.0-RC.1`. Stage these artifacts locally before building. The pinned Gitea workflow runs verification with publication disabled.
+
 Run a QQQ application as one unit on N nodes. Each node registers itself in `cluster_node` and
 sends a heartbeat; a node that goes quiet is marked Lost and raises an alert; one node at a time
 holds named leases for singleton work (`ClusterLeases`); an administrator can drain a node from
@@ -12,10 +14,7 @@ section E (summary in [docs/DESIGN.md](docs/DESIGN.md)).
 ## Requirements
 
 - Java 21.
-- QQQ 4.1 with the cluster APIs (`com.kingsrook.qqq.backend.core.cluster.QNodeRoles`,
-  `QNodeLifecycle`, `AsyncJobRegistry.runningCount()`, `ConditionalUpdateAction`). Until a QQQ
-  RC ships them, the build uses a locally installed `4.1.0-SNAPSHOT` (the `qqq.snapshot.version`
-  property in `pom.xml`).
+- QQQ `4.3.0-RC.1` supplies the cluster APIs through the shared parent.
 - A backend with the `CONDITIONAL_UPDATE` capability for the `cluster_` tables (the RDBMS module;
   the memory backend in tests). PostgreSQL in production.
 
@@ -25,7 +24,7 @@ section E (summary in [docs/DESIGN.md](docs/DESIGN.md)).
 <dependency>
    <groupId>com.kingsrook.qbits</groupId>
    <artifactId>qbit-cluster</artifactId>
-   <version>0.1.0-RC.1</version><!-- first release; see GitHub releases for the latest -->
+   <version>0.3.0-RC.3</version>
 </dependency>
 ```
 
@@ -140,3 +139,12 @@ Table names are fixed (`cluster_` prefix, per the QRun qbit standard).
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+## Build, install and use the QQQ 4.3 candidate
+
+Use Java 21. Make sure Maven can resolve QQQ 4.3.0-RC.1, qbit-build-parent 3.0.0-RC.1 and any required sibling QBits.
+Run `bash ./mvnw -B install` from the repository root to test and install the candidate locally.
+Add `com.kingsrook.qbits:qbit-cluster:0.3.0-RC.3` to a test application. The entry point is `com.kingsrook.qbits.cluster.ClusterQBitProducer`.
+
+The release target is the Product tier of KofTwentyTwo standards 1.2.1. Certification is pending.
+See [contribution guidelines](CONTRIBUTING.md) and [security reporting and support](SECURITY.md).

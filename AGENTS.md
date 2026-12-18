@@ -21,8 +21,7 @@ Java 21; always use the wrapper (offline in this workspace):
 
 Tests use JUnit 5, AssertJ, MOCK auth and the memory backend; `ClusterChangelogTest` runs the
 shipped changelogs through real Liquibase on H2 and the runtime through the RDBMS module. No
-Docker. If core cluster classes are missing, the shared `~/.m2` 4.1.0-SNAPSHOT was overwritten:
-reinstall QQQ from the `feature/cluster-ha-p1` worktree.
+Docker. Check the staged QQQ candidate if cluster classes are missing.
 
 ## Architecture by package
 
@@ -58,10 +57,9 @@ every class and method, the Apache license header. Do not weaken checkstyle or c
 
 ## Dependencies
 
-Parent `com.kingsrook:qbit-build-parent:2.0.0`; the default `qqq-snapshot` profile imports
-`qqq-bom-pom` `${qqq.snapshot.version}` (4.1.0-SNAPSHOT until a QQQ RC ships the cluster APIs).
+Use Java 21. Stage QBit parent `3.0.0-RC.1` and QQQ `4.3.0-RC.1` locally. The parent supplies the QQQ BOM, Checkstyle and architecture tests. The pinned Gitea workflow verifies this candidate with publication disabled.
 
-## Release flow
+## Legacy release flow
 
 CircleCI (`kingsrook/qqq-orb`): feature branches test; `develop` publishes SNAPSHOTs; `release/*`
 publishes RCs (cut by `.github/workflows/release-rc.yml`); `vX.Y.Z` tags publish releases.
