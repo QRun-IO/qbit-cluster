@@ -1,66 +1,27 @@
-# AGENTS.md
+# qbit-cluster
 
-This file provides guidance to Codex and other agents when working with this repository.
+Level: Installed by others
 
-## Project overview
+## Before editing
 
-QBit Cluster runs a QQQ application as one unit on N nodes: node registry and heartbeats
-(`cluster_node`), lost-node detection with the `cluster.node.lost` alert, compare-and-set leases
-for singletons (`cluster_lease`, `ClusterLeases`), seeded settings (`cluster_setting`), Drain node
-/ Cancel drain record actions, the `cluster.node.heartbeat` health check and the Cluster app with
-the Nodes widget. Read `docs/DESIGN.md` and `README.md` first.
+Read [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_STYLE.md](CODE_STYLE.md) for setup and conventions on this branch.
+Apply the existing project instructions in [AGENT-NOTES.md](AGENT-NOTES.md) and [CLAUDE-NOTES.md](CLAUDE-NOTES.md).
+Edit the notes when project rules change. Keep `CLAUDE.md` as the single `@AGENTS.md` import.
+For vulnerability reports, follow [SECURITY.md](SECURITY.md).
 
-## Build commands
+## Where to work
 
-Java 21; always use the wrapper (offline in this workspace):
+Start in `src/`. Check dependencies and build plugins in `pom.xml`.
+Use `checkstyle/` for style rules.
+Review `docs/` when changing public behavior or configuration.
+Check downstream compatibility before changing a public interface or a managed dependency.
 
-```bash
-./mvnw -o verify                       # checkstyle, tests, JaCoCo (>=70% instructions, >=90% classes)
-./mvnw -o test -Dtest=ClusterLeasesTest
-```
+## Checks
 
-Tests use JUnit 5, AssertJ, MOCK auth and the memory backend; `ClusterChangelogTest` runs the
-shipped changelogs through real Liquibase on H2 and the runtime through the RDBMS module. No
-Docker. Check the staged QQQ candidate if cluster classes are missing.
+Run `./mvnw verify` from the Maven project root.
+Update `CHANGELOG.md` for user-visible changes.
+Run `git diff --check` and report failed or skipped checks, including any missing prerequisites.
 
-## Architecture by package
+## Differences
 
-- `com.kingsrook.qbits.cluster`: `ClusterQBitProducer` (adds everything directly),
-  `ClusterQBitConfig`, `ClusterLeases`.
-- `model`: `ClusterTables` (table metadata, field and table names), `NodeStatus`,
-  `ClusterSettings` (defaults + load), `ClusterSettingValidator`.
-- `runtime`: `ClusterRuntime` (thread, tick, stop), `ClusterRuntimeService`,
-  `ClusterNodeRegistry` (own row), `ClusterNodeInfo` (env, roles, JVM), `ClusterSweeper`,
-  `ClusterAlerts`, `ClusterSystem` (system-session scope).
-- `processes`: `ClusterNodeActions` (metadata), `ClusterNodeActionSteps` (Review / Result).
-- `widgets`: `ClusterNodesWidgetRenderer`. `health`: `ClusterHeartbeatHealthCheck`.
-
-## Invariants
-
-- Every write that two nodes could race on is a `ConditionalUpdateAction` compare-and-set; times
-  come from the backend clock (`databaseNow`), never the pod clock.
-- The qbit never runs DDL. Schema and defaults ship as Liquibase SQL in the jar; defaults are
-  insert-only with empty rollbacks. Column names = snake_case of field names; keep the changelog,
-  `ClusterTables` and `ClusterSettings.DEFAULTS` in step (tests enforce it).
-- Processes are record actions only (never in navigation), standard streamed ETL, plain labels.
-- Renderers read in the viewer's session; only the runtime's own bookkeeping runs as system.
-- Every table, field, process, widget and possible-value source has help in
-  `help/qbit-cluster.yaml` (`ClusterQBitProducerTest.helpIsComplete`). Summaries are plain text,
-  at most 120 characters, no underscores.
-
-## Naming and code style
-
-Tables `cluster_*`, permissions `cluster.read`, `cluster.write`, `cluster.drain`, processes
-`clusterDrainNode` / `clusterCancelDrain`, widget `clusterNodes`, lease `cluster-sweeper`.
-Kingsrook style: three-space indent, braces on new lines, `return (x);`, flower-box Javadoc on
-every class and method, the Apache license header. Do not weaken checkstyle or coverage gates.
-
-## Dependencies
-
-Use Java 21. Stage QBit parent `3.0.0-RC.1` and QQQ `4.3.0-RC.1` locally. The parent supplies the QQQ BOM, Checkstyle and architecture tests. The pinned Gitea workflow verifies this candidate with publication disabled.
-
-## Legacy release flow
-
-CircleCI (`kingsrook/qqq-orb`): feature branches test; `develop` publishes SNAPSHOTs; `release/*`
-publishes RCs (cut by `.github/workflows/release-rc.yml`); `vX.Y.Z` tags publish releases.
-Publishing requires the owner's authorization. Update CHANGELOG before a release.
+Check `.gitea/workflows/` and `.github/workflows/` separately before changing automation.
